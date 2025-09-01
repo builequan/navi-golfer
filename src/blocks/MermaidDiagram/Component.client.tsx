@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import mermaid from 'mermaid'
 
 type Props = {
@@ -11,10 +11,11 @@ type Props = {
 
 export const MermaidDiagram: React.FC<Props> = ({ diagramCode, title, caption }) => {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [isError, setIsError] = React.useState(false)
+  const [isError, setIsError] = useState(false)
+  const [showCode, setShowCode] = useState(false)
 
   useEffect(() => {
-    if (containerRef.current && diagramCode) {
+    if (containerRef.current && diagramCode && !showCode) {
       mermaid.initialize({ 
         startOnLoad: true,
         theme: 'default',
@@ -49,28 +50,82 @@ export const MermaidDiagram: React.FC<Props> = ({ diagramCode, title, caption })
 
       renderDiagram()
     }
-  }, [diagramCode])
+  }, [diagramCode, showCode])
+
+  const cleanCode = diagramCode
+    .trim()
+    .replace(/^\`\`\`mermaid\s*/i, '')
+    .replace(/\`\`\`\s*$/, '')
+    .trim()
 
   return (
     <div className="my-8">
       {title && (
         <h3 className="text-lg font-semibold mb-4 text-center">{title}</h3>
       )}
+      
+      {/* Toggle buttons */}
+      <div className="flex justify-center mb-4 gap-2">
+        <button
+          onClick={() => setShowCode(false)}
+          className={`px-4 py-2 rounded transition-colors ${
+            !showCode 
+              ? 'bg-blue-600 text-white' 
+              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+          }`}
+        >
+          Preview
+        </button>
+        <button
+          onClick={() => setShowCode(true)}
+          className={`px-4 py-2 rounded transition-colors ${
+            showCode 
+              ? 'bg-blue-600 text-white' 
+              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+          }`}
+        >
+          Code
+        </button>
+      </div>
+
+      {/* Content area */}
       <div className="flex justify-center">
-        {isError ? (
-          <div className="p-4 bg-red-50 border border-red-200 rounded">
-            <p className="text-red-600">Error rendering diagram. Please check the Mermaid syntax.</p>
-            <pre className="mt-2 text-xs bg-gray-100 p-2 rounded overflow-x-auto">
-              <code>{diagramCode}</code>
-            </pre>
+        {showCode ? (
+          <div className="w-full max-w-4xl">
+            <div className="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-gray-400 text-sm">mermaid</span>
+                <button
+                  onClick={() => navigator.clipboard.writeText(`\`\`\`mermaid\n${cleanCode}\n\`\`\``)}
+                  className="text-gray-400 hover:text-white text-sm px-2 py-1 rounded hover:bg-gray-800 transition-colors"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre className="text-gray-100">
+                <code>{cleanCode}</code>
+              </pre>
+            </div>
           </div>
         ) : (
-          <div 
-            ref={containerRef} 
-            className="mermaid-diagram max-w-full overflow-x-auto"
-          />
+          <>
+            {isError ? (
+              <div className="p-4 bg-red-50 border border-red-200 rounded">
+                <p className="text-red-600">Error rendering diagram. Please check the Mermaid syntax.</p>
+                <pre className="mt-2 text-xs bg-gray-100 p-2 rounded overflow-x-auto">
+                  <code>{cleanCode}</code>
+                </pre>
+              </div>
+            ) : (
+              <div 
+                ref={containerRef} 
+                className="mermaid-diagram max-w-full overflow-x-auto"
+              />
+            )}
+          </>
         )}
       </div>
+      
       {caption && (
         <p className="text-sm text-gray-600 text-center mt-4 italic">{caption}</p>
       )}

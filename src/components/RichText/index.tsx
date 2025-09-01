@@ -42,21 +42,45 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
 const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  // Custom code converter to handle Mermaid
+  code: ({ node }) => {
+    // Check if this is a Mermaid code block
+    if (node.language === 'mermaid' && node.children && node.children.length > 0) {
+      const codeText = node.children.map((child: any) => 
+        child.type === 'code-highlight' ? child.text : ''
+      ).join('')
+      
+      if (codeText) {
+        return <MermaidParagraph text={codeText} />
+      }
+    }
+    // Use default code converter for non-Mermaid code
+    return defaultConverters.code ? defaultConverters.code({ node }) : null
+  },
   // Custom paragraph converter to handle Mermaid code
   paragraph: ({ node, nodesToJSX }) => {
-    // Check if this paragraph contains code-formatted text that might be Mermaid
+    // Check if this paragraph contains Mermaid code
     if (node.children && node.children.length > 0) {
       const firstChild = node.children[0]
       
-      // Check for code-formatted text
-      if (firstChild.type === 'text' && firstChild.format === 16) { // 16 is code format
+      // Check for text that starts with ```mermaid
+      if (firstChild.type === 'text') {
         const text = firstChild.text
-        const mermaidKeywords = ['flowchart', 'graph', 'sequenceDiagram', 'gantt', 'pie', 'erDiagram', 'classDiagram', 'stateDiagram', 'journey', 'gitGraph']
         
-        // Check if it's Mermaid code
-        if (mermaidKeywords.some(keyword => text.trim().startsWith(keyword))) {
-          // Return Mermaid component without the backticks
-          return <MermaidParagraph text={text} />
+        // Check if it's a Mermaid code block
+        if (text.startsWith('```mermaid\n') && text.endsWith('```')) {
+          // Extract the Mermaid code without the backticks
+          const mermaidCode = text.replace(/^```mermaid\n/, '').replace(/\n?```$/, '')
+          return <MermaidParagraph text={mermaidCode} />
+        }
+        
+        // Also check for code-formatted Mermaid
+        if (firstChild.format === 16) { // 16 is code format
+          const mermaidKeywords = ['flowchart', 'graph', 'sequenceDiagram', 'gantt', 'pie', 'erDiagram', 'classDiagram', 'stateDiagram', 'journey', 'gitGraph']
+          
+          if (mermaidKeywords.some(keyword => text.trim().startsWith(keyword))) {
+            return <MermaidParagraph text={text} />
+          }
         }
       }
     }

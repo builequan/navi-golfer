@@ -47,7 +47,19 @@ export default function MermaidParagraph({ text }: MermaidParagraphProps) {
           
           if (containerRef.current) {
             containerRef.current.innerHTML = svg
-            containerRef.current.classList.add('my-8', 'flex', 'justify-center')
+            // Remove any centering to allow full width
+            containerRef.current.classList.add('my-8', 'w-full', 'overflow-x-auto')
+            
+            // Style the SVG to be full width and responsive
+            const svgElement = containerRef.current.querySelector('svg')
+            if (svgElement) {
+              svgElement.style.width = '100%'
+              svgElement.style.maxWidth = '100%'
+              svgElement.style.height = 'auto'
+              // Remove any margin that might center it
+              svgElement.style.margin = '0'
+            }
+            
             console.log('Mermaid diagram rendered successfully')
           }
         } catch (error) {
@@ -64,9 +76,9 @@ export default function MermaidParagraph({ text }: MermaidParagraphProps) {
   }, [text])
   
   if (isMermaid && !renderError) {
-    return <div ref={containerRef} />
+    return <div ref={containerRef} className="w-full" />
   }
   
   // If error or not Mermaid, show the code as text
-  return <pre className="bg-gray-100 p-4 rounded overflow-x-auto"><code>{text}</code></pre>
+  return <pre className="bg-gray-100 p-4 rounded overflow-x-auto w-full"><code>{text}</code></pre>
 }

@@ -46,6 +46,7 @@ async function testMermaid() {
                   title: 'Test Diagram',
                   diagramCode: mermaidCode,
                   caption: 'A simple test flowchart',
+                  id: crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15),
                 },
                 version: 1,
               },

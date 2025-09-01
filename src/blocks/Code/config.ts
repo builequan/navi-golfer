@@ -21,6 +21,30 @@ export const Code: Block = {
           label: 'CSS',
           value: 'css',
         },
+        {
+          label: 'Mermaid',
+          value: 'mermaid',
+        },
+        {
+          label: 'Plain Text',
+          value: 'plaintext',
+        },
+        {
+          label: 'JSON',
+          value: 'json',
+        },
+        {
+          label: 'HTML',
+          value: 'html',
+        },
+        {
+          label: 'Python',
+          value: 'python',
+        },
+        {
+          label: 'Shell',
+          value: 'bash',
+        },
       ],
     },
     {

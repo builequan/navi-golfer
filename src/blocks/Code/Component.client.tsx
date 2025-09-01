@@ -1,7 +1,8 @@
 'use client'
 import { Highlight, themes } from 'prism-react-renderer'
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { CopyButton } from './CopyButton'
+import mermaid from 'mermaid'
 
 type Props = {
   code: string
@@ -9,8 +10,80 @@ type Props = {
 }
 
 export const Code: React.FC<Props> = ({ code, language = '' }) => {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [isError, setIsError] = useState(false)
+  
   if (!code) return null
 
+  // Handle Mermaid diagrams - Only show the visual diagram
+  if (language === 'mermaid') {
+    useEffect(() => {
+      if (containerRef.current && code) {
+        mermaid.initialize({ 
+          startOnLoad: true,
+          theme: 'default',
+          securityLevel: 'loose',
+          flowchart: {
+            htmlLabels: true,
+            curve: 'basis',
+          },
+        })
+
+        const renderDiagram = async () => {
+          try {
+            setIsError(false)
+            containerRef.current!.innerHTML = ''
+            const id = `mermaid-${Date.now()}`
+            
+            // Clean up the diagram code
+            const cleanCode = code
+              .trim()
+              .replace(/^\`\`\`mermaid\s*/i, '')
+              .replace(/\`\`\`\s*$/, '')
+              .trim()
+            
+            const { svg } = await mermaid.render(id, cleanCode)
+            containerRef.current!.innerHTML = svg
+            
+            // Make SVG responsive and full width
+            const svgElement = containerRef.current!.querySelector('svg')
+            if (svgElement) {
+              svgElement.style.width = '100%'
+              svgElement.style.maxWidth = '100%'
+              svgElement.style.height = 'auto'
+              svgElement.style.margin = '0'
+            }
+          } catch (error) {
+            console.error('Error rendering Mermaid diagram:', error)
+            setIsError(true)
+          }
+        }
+
+        renderDiagram()
+      }
+    }, [code])
+
+    return (
+      <div className="my-8 w-full">
+        {isError ? (
+          <div className="p-4 bg-red-50 border border-red-200 rounded">
+            <p className="text-red-600">Error rendering diagram. Please check the Mermaid syntax.</p>
+            <pre className="mt-2 text-xs bg-gray-100 p-2 rounded overflow-x-auto">
+              <code>{code}</code>
+            </pre>
+          </div>
+        ) : (
+          <div 
+            ref={containerRef} 
+            className="mermaid-diagram w-full overflow-x-auto"
+            style={{ width: '100%' }}
+          />
+        )}
+      </div>
+    )
+  }
+
+  // Regular code blocks
   return (
     <Highlight code={code} language={language} theme={themes.vsDark}>
       {({ getLineProps, getTokenProps, tokens }) => (

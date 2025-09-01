@@ -41,12 +41,24 @@ export default function ImportedPostContent({ content, className = '' }: Importe
   const extractContent = (data: any): string => {
     if (!data) return ''
     
-    // If it's a simple text structure from our import
+    // If it's a Lexical structure with multiple paragraphs
     if (data.root && data.root.children && data.root.children.length > 0) {
-      const firstChild = data.root.children[0]
-      if (firstChild.children && firstChild.children[0] && firstChild.children[0].text) {
-        return firstChild.children[0].text
-      }
+      const paragraphs: string[] = []
+      
+      data.root.children.forEach((child: any) => {
+        if (child.type === 'paragraph' && child.children) {
+          const paragraphText = child.children
+            .map((textNode: any) => textNode.text || '')
+            .join('')
+          
+          if (paragraphText.trim()) {
+            paragraphs.push(paragraphText)
+          }
+        }
+      })
+      
+      // Join paragraphs with double newlines for markdown
+      return paragraphs.join('\n\n')
     }
     
     // If it's already a string
@@ -54,7 +66,7 @@ export default function ImportedPostContent({ content, className = '' }: Importe
       return data
     }
     
-    return JSON.stringify(data)
+    return ''
   }
   
   const renderContent = () => {

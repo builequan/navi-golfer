@@ -1842,7 +1842,9 @@ export interface BannerBlock {
  * via the `definition` "CodeBlock".
  */
 export interface CodeBlock {
-  language?: ('typescript' | 'javascript' | 'css') | null;
+  language?:
+    | ('typescript' | 'javascript' | 'css' | 'mermaid' | 'plaintext' | 'json' | 'html' | 'python' | 'bash')
+    | null;
   code: string;
   id?: string | null;
   blockName?: string | null;

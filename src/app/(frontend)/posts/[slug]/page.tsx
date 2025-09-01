@@ -63,15 +63,8 @@ export default async function Post({ params: paramsPromise }: Args) {
 
       <div className="flex flex-col items-center gap-4 pt-8">
         <div className="container">
-          {/* Check if this is imported content (has simple structure) */}
-          {post.content?.root?.children?.[0]?.children?.[0]?.text ? (
-            <ImportedPostContent 
-              content={post.content} 
-              className="max-w-[48rem] mx-auto"
-            />
-          ) : (
-            <RichText className="max-w-[48rem] mx-auto" data={post.content} enableGutter={false} />
-          )}
+          {/* Always use RichText for proper Lexical content rendering */}
+          <RichText className="max-w-[48rem] mx-auto" data={post.content} enableGutter={false} />
           {post.relatedPosts && post.relatedPosts.length > 0 && (
             <RelatedPosts
               className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"

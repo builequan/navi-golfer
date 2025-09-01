@@ -3,6 +3,7 @@ import path from 'path'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { convertMarkdownToLexical, extractExcerpt } from './markdown-to-lexical'
+import { uploadImageToPayload, processContentImages } from './image-upload'
 
 interface ImportOptions {
   folderPath: string
@@ -58,7 +59,7 @@ export async function importWordPressContent(options: ImportOptions): Promise<Im
         
         // Convert markdown to Lexical format
         const converted = await convertMarkdownToLexical(content)
-        const { metadata, lexicalContent, images, mermaidDiagrams } = converted
+        const { metadata, lexicalContent, images, mermaidDiagrams, codeBlocks } = converted
         
         // Check if post already exists
         const existingPost = await payload.find({
@@ -90,12 +91,12 @@ export async function importWordPressContent(options: ImportOptions): Promise<Im
         let heroImageId = null
         if (metadata.featured_image) {
           try {
-            heroImageId = await processImage(
-              payload, 
-              metadata.featured_image, 
+            heroImageId = await uploadImageToPayload({
+              imagePath: metadata.featured_image,
               imagesFolder,
-              metadata.featured_image_alt
-            )
+              altText: metadata.featured_image_alt,
+              payload,
+            })
           } catch (imgError) {
             console.warn(`Failed to process featured image for ${file}:`, imgError)
           }
@@ -109,11 +110,9 @@ export async function importWordPressContent(options: ImportOptions): Promise<Im
           payload
         )
         
-        // Process mermaid diagrams
-        const contentWithMermaid = await processMermaidDiagrams(
-          processedContent,
-          mermaidDiagrams
-        )
+        // Mermaid diagrams are now handled as code blocks in the lexical converter
+        // No additional processing needed
+        const contentWithMermaid = processedContent
         
         // Prepare post data
         const postData = {
@@ -448,103 +447,7 @@ async function processTags(payload: any, tags: string[]): Promise<string[]> {
   return tagIds
 }
 
-async function processImage(
-  payload: any, 
-  imagePath: string, 
-  imagesFolder: string,
-  altText?: string
-): Promise<string | null> {
-  try {
-    // Resolve image path
-    const imageFileName = path.basename(imagePath)
-    const fullImagePath = path.join(imagesFolder, imageFileName)
-    
-    if (!fs.existsSync(fullImagePath)) {
-      console.warn(`Image not found: ${fullImagePath}`)
-      return null
-    }
-    
-    // Check if image already exists in media library
-    const existingMedia = await payload.find({
-      collection: 'media',
-      where: {
-        filename: {
-          equals: imageFileName,
-        },
-      },
-    })
-    
-    if (existingMedia.docs.length > 0) {
-      return existingMedia.docs[0].id
-    }
-    
-    // Read image file
-    const imageBuffer = fs.readFileSync(fullImagePath)
-    const mimeType = getMimeType(imageFileName)
-    
-    // For now, we'll skip actual file upload due to File API limitations
-    // In a real implementation, you'd handle this differently
-    console.log(`Would upload image: ${imageFileName}`)
-    return null
-    
-    // The actual upload would be:
-    // const file = new File([imageBuffer], imageFileName, { type: mimeType })
-    
-    // Upload to media library
-    const uploaded = await payload.create({
-      collection: 'media',
-      data: {
-        alt: altText || imageFileName,
-      },
-      file,
-    })
-    
-    return uploaded.id
-  } catch (error) {
-    console.error(`Error processing image ${imagePath}:`, error)
-    return null
-  }
-}
-
-async function processContentImages(
-  content: any,
-  images: string[],
-  imagesFolder: string,
-  payload: any
-): Promise<any> {
-  // This would need to be enhanced to actually replace image references
-  // in the Lexical content with uploaded media IDs
-  // For now, returning content as-is
-  return content
-}
-
-async function processMermaidDiagrams(
-  content: any,
-  mermaidDiagrams: string[]
-): Promise<any> {
-  if (!mermaidDiagrams || mermaidDiagrams.length === 0) {
-    return content
-  }
-  
-  // If content has a root structure, add the mermaid blocks
-  if (content && content.root && content.root.children) {
-    // Add mermaid blocks as proper block nodes with correct structure
-    mermaidDiagrams.forEach((diagram, index) => {
-      content.root.children.push({
-        type: 'block',
-        blockType: 'mermaidDiagram',
-        fields: {
-          title: `Diagram ${index + 1}`,
-          diagramCode: diagram,
-          caption: '',
-        },
-        version: 1,
-      })
-    })
-  }
-  
-  return content
-}
+// Removed old functions - now using imported utilities from image-upload.ts
 
 function detectLanguage(filePath: string): 'en' | 'ja' {
   // Check if the path contains japanese folder or -ja suffix
