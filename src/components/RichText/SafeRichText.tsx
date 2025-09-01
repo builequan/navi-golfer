@@ -1,13 +1,7 @@
 'use client'
 
 import React from 'react'
-import dynamic from 'next/dynamic'
-
-// Dynamically import RichText with error boundary
-const RichText = dynamic(() => import('./index'), {
-  ssr: false,
-  loading: () => <div className="animate-pulse bg-gray-200 h-96 rounded"></div>,
-})
+import RichText from './index'
 
 type Props = {
   data: any
@@ -51,46 +45,8 @@ export default function SafeRichText({ data, ...props }: Props) {
     )
   }
 
-  // If data has a simple text structure (from our import), render it simply
-  if (data.root && data.root.children && data.root.children.length > 0) {
-    const firstChild = data.root.children[0]
-    if (firstChild.children && firstChild.children[0] && firstChild.children[0].text) {
-      const text = firstChild.children[0].text
-      
-      // Simple markdown-like rendering
-      const paragraphs = text.split('\n\n')
-      
-      return (
-        <div className="prose max-w-none mx-auto">
-          {paragraphs.map((paragraph: string, index: number) => {
-            // Handle headers
-            if (paragraph.startsWith('# ')) {
-              return <h1 key={index}>{paragraph.slice(2)}</h1>
-            }
-            if (paragraph.startsWith('## ')) {
-              return <h2 key={index}>{paragraph.slice(3)}</h2>
-            }
-            if (paragraph.startsWith('### ')) {
-              return <h3 key={index}>{paragraph.slice(4)}</h3>
-            }
-            
-            // Handle bold text
-            const formattedText = paragraph.replace(
-              /\*\*(.*?)\*\*/g,
-              '<strong>$1</strong>'
-            )
-            
-            return (
-              <p 
-                key={index} 
-                dangerouslySetInnerHTML={{ __html: formattedText }}
-              />
-            )
-          })}
-        </div>
-      )
-    }
-  }
+  // Don't try to handle simple text structure - let the RichText component handle it
+  // This was causing the issue where only the first paragraph was shown
 
   // Try to render with the actual RichText component
   return (
