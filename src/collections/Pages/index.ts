@@ -6,6 +6,8 @@ import { Archive } from '../../blocks/ArchiveBlock/config'
 import { CallToAction } from '../../blocks/CallToAction/config'
 import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
+import { HeroBlog } from '../../blocks/HeroBlog/config'
+import { HomepageLayout } from '../../blocks/HomepageLayout/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { MermaidDiagram } from '../../blocks/MermaidDiagram/config'
 import { hero } from '@/heros/config'
@@ -76,7 +78,7 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock, MermaidDiagram],
+              blocks: [HeroBlog, HomepageLayout, CallToAction, Content, MediaBlock, Archive, FormBlock, MermaidDiagram],
               required: true,
               admin: {
                 initCollapsed: true,

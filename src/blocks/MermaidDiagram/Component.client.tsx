@@ -18,11 +18,22 @@ export const MermaidDiagram: React.FC<Props> = ({ diagramCode, title, caption })
     if (containerRef.current && diagramCode && !showCode) {
       mermaid.initialize({ 
         startOnLoad: true,
-        theme: 'default',
+        theme: 'base',
         securityLevel: 'loose',
         flowchart: {
           htmlLabels: true,
           curve: 'basis',
+        },
+        themeVariables: {
+          primaryColor: '#48BB78',  // Golf green
+          primaryTextColor: '#2D3748',  // Dark charcoal
+          primaryBorderColor: '#2D3748',  // Dark charcoal
+          lineColor: '#2D3748',  // Dark charcoal
+          sectionBkgColor: '#F8F9FA',  // Light background
+          altSectionBkgColor: '#E2E8F0',  // Slightly darker gray
+          gridColor: '#CBD5E0',  // Light gray
+          secondaryColor: '#38A169',  // Darker green
+          tertiaryColor: '#2F855A',  // Even darker green
         },
       })
 
@@ -70,8 +81,8 @@ export const MermaidDiagram: React.FC<Props> = ({ diagramCode, title, caption })
           onClick={() => setShowCode(false)}
           className={`px-4 py-2 rounded transition-colors ${
             !showCode 
-              ? 'bg-blue-600 text-white' 
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              ? 'bg-golf-green text-white' 
+              : 'bg-gray-200 text-golf-gray hover:bg-gray-300'
           }`}
         >
           Preview
@@ -80,8 +91,8 @@ export const MermaidDiagram: React.FC<Props> = ({ diagramCode, title, caption })
           onClick={() => setShowCode(true)}
           className={`px-4 py-2 rounded transition-colors ${
             showCode 
-              ? 'bg-blue-600 text-white' 
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              ? 'bg-golf-green text-white' 
+              : 'bg-gray-200 text-golf-gray hover:bg-gray-300'
           }`}
         >
           Code

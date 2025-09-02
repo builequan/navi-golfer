@@ -13,12 +13,11 @@ export const Code: React.FC<Props> = ({ code, language = '' }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const [isError, setIsError] = useState(false)
   
-  if (!code) return null
-
   // Handle Mermaid diagrams - Only show the visual diagram
-  if (language === 'mermaid') {
-    useEffect(() => {
-      if (containerRef.current && code) {
+  const isMermaid = language === 'mermaid'
+  
+  useEffect(() => {
+    if (isMermaid && code && containerRef.current) {
         mermaid.initialize({ 
           startOnLoad: true,
           theme: 'default',
@@ -60,9 +59,12 @@ export const Code: React.FC<Props> = ({ code, language = '' }) => {
         }
 
         renderDiagram()
-      }
-    }, [code])
+    }
+  }, [code, isMermaid])
 
+  if (!code) return null
+
+  if (isMermaid) {
     return (
       <div className="my-8 w-full">
         {isError ? (

@@ -42,8 +42,11 @@ export const Posts: CollectionConfig<'posts'> = {
   defaultPopulate: {
     title: true,
     slug: true,
+    heroImage: true,
+    excerpt: true,
     categories: true,
     tags: true,
+    publishedAt: true,
     meta: {
       image: true,
       description: true,
@@ -105,10 +108,10 @@ export const Posts: CollectionConfig<'posts'> = {
     {
       name: 'language',
       type: 'select',
-      defaultValue: 'en',
+      defaultValue: 'ja',
       options: [
-        { label: 'English', value: 'en' },
         { label: 'Japanese', value: 'ja' },
+        { label: 'English', value: 'en' },
       ],
       admin: {
         position: 'sidebar',

@@ -87,18 +87,49 @@ export async function importWordPressContent(options: ImportOptions): Promise<Im
         // Process tags
         const tagIds = await processTags(payload, metadata.tags || [])
         
-        // Process featured image
+        // Process featured image with fallback logic
         let heroImageId = null
         if (metadata.featured_image) {
           try {
             heroImageId = await uploadImageToPayload({
               imagePath: metadata.featured_image,
               imagesFolder,
-              altText: metadata.featured_image_alt,
+              altText: metadata.featured_image_alt || metadata.title,
               payload,
             })
           } catch (imgError) {
             console.warn(`Failed to process featured image for ${file}:`, imgError)
+          }
+        }
+        
+        // If no featured image was uploaded, try to find a fallback image
+        if (!heroImageId) {
+          const fallbackImages = [
+            'golf-bag-essentials-hero.webp',
+            'golf-accessories-hero.webp', 
+            'beginner-golf-balls-hero.webp',
+            'fun-games-hero.webp',
+            'first-round-hero.webp'
+          ]
+          
+          for (const fallbackImage of fallbackImages) {
+            try {
+              const fallbackPath = path.join(imagesFolder, fallbackImage)
+              if (fs.existsSync(fallbackPath)) {
+                heroImageId = await uploadImageToPayload({
+                  imagePath: fallbackImage,
+                  imagesFolder,
+                  altText: metadata.title || 'Golf article featured image',
+                  payload,
+                })
+                if (heroImageId) {
+                  console.log(`Using fallback image: ${fallbackImage} for ${file}`)
+                  break
+                }
+              }
+            } catch (fallbackError) {
+              console.warn(`Failed to upload fallback image ${fallbackImage}:`, fallbackError)
+            }
           }
         }
         
@@ -134,41 +165,41 @@ export async function importWordPressContent(options: ImportOptions): Promise<Im
                       version: 1,
                     },
                   ],
-                  direction: 'ltr',
-                  format: '',
+                  direction: 'ltr' as const,
+                  format: '' as const,
                   indent: 0,
                   type: 'paragraph',
                   version: 1,
                 },
               ],
-              direction: 'ltr',
-              format: '',
+              direction: 'ltr' as const,
+              format: '' as const,
               indent: 0,
               type: 'root',
               version: 1,
             },
           } : null,
           language: detectLanguage(filePath),
-          heroImage: heroImageId,
+          heroImage: heroImageId ? parseInt(heroImageId) : null,
           heroImageAlt: metadata.featured_image_alt,
-          categories: categoryIds,
-          tags: tagIds,
+          categories: categoryIds.map(id => parseInt(id)),
+          tags: tagIds.map(id => parseInt(id)),
           meta: {
-            title: metadata.title,
-            description: metadata.meta_description || extractExcerpt(content),
+            title: metadata.title || metadata.slug?.replace(/-/g, ' ') || file.replace('.md', '').replace(/-/g, ' '),
+            description: metadata.meta_description || metadata.excerpt || extractExcerpt(content),
             keywords: metadata.meta_keywords,
             focusKeyphrase: metadata.focus_keyphrase,
           },
           wordpressMetadata: {
             originalAuthor: metadata.author,
-            originalDate: metadata.date ? new Date(metadata.date) : undefined,
-            modifiedDate: metadata.modified ? new Date(metadata.modified) : undefined,
-            status: metadata.status === 'published' ? 'published' : 'draft',
+            originalDate: metadata.date ? new Date(metadata.date).toISOString() : undefined,
+            modifiedDate: metadata.modified ? new Date(metadata.modified).toISOString() : undefined,
+            status: (metadata.status === 'published' ? 'published' : 'draft') as 'draft' | 'published',
             enableComments: metadata.enable_comments !== false,
             enableToc: metadata.enable_toc !== false,
           },
-          publishedAt: metadata.date ? new Date(metadata.date) : new Date(),
-          _status: metadata.status === 'draft' ? 'draft' : 'published',
+          publishedAt: metadata.date ? new Date(metadata.date).toISOString() : new Date().toISOString(),
+          _status: (metadata.status === 'draft' ? 'draft' : 'published') as 'draft' | 'published',
         }
         
         if (!dryRun) {

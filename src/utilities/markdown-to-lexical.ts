@@ -119,7 +119,7 @@ async function parseMarkdownToLexical(
   const nodes: any[] = []
   let mermaidIndex = 0
   let codeIndex = 0
-  let imageIndex = 0
+  const imageIndex = 0
   
   // Split content into lines for processing
   const lines = content.split('\n')
@@ -352,7 +352,7 @@ function processInlineFormatting(text: string): any[] {
   const nodes: any[] = []
   
   // Simple processing - just handle bold and italic for now
-  let processedText = text
+  const processedText = text
   
   // Handle bold text
   const boldRegex = /\*\*(.*?)\*\*/g

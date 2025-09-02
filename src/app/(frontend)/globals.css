@@ -14,73 +14,73 @@
   }
 
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 0 0% 100%; /* White background */
+    --foreground: 0 0% 13%; /* #212121 darker text color */
 
-    --card: 240 5% 96%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%; /* Pure white for cards */
+    --card-foreground: 0 0% 13%; /* #212121 darker text color */
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%; /* Pure white for popovers */
+    --popover-foreground: 0 0% 13%; /* #212121 darker text color */
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 121 40% 35%; /* #357A35 Golf green */
+    --primary-foreground: 0 0% 100%; /* White text on green */
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 240 5% 96%; /* Light gray secondary */
+    --secondary-foreground: 0 0% 13%; /* #212121 darker text color */
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 240 5% 96%; /* Light gray for muted elements */
+    --muted-foreground: 0 0% 25%; /* #404040 for muted text */
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 121 45% 40%; /* Golf green accent */
+    --accent-foreground: 0 0% 100%; /* White text on green */
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 240 6% 80%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 240 6% 90%; /* Light gray border */
+    --input: 0 0% 100%; /* White input background */
+    --ring: 121 40% 35%; /* Golf green focus rings */
 
     --radius: 0.2rem;
 
-    --success: 196 52% 74%;
+    --success: 121 40% 35%; /* Golf green for success */
     --warning: 34 89% 85%;
     --error: 10 100% 86%;
   }
 
   [data-theme='dark'] {
-    --background: 0 0% 0%;
-    --foreground: 210 40% 98%;
+    --background: 123 23% 10%; /* Very dark forest green */
+    --foreground: 30 20% 95%; /* Light cream text */
 
-    --card: 0 0% 4%;
-    --card-foreground: 210 40% 98%;
+    --card: 123 23% 13%; /* Slightly lighter dark green for cards */
+    --card-foreground: 30 20% 95%; /* Light cream text */
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 123 23% 15%; /* Dark green popover */
+    --popover-foreground: 30 20% 95%; /* Light cream text */
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 121 36% 45%; /* Brighter golf green for dark mode */
+    --primary-foreground: 0 0% 100%; /* White text on green */
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 121 20% 30%; /* Muted green secondary */
+    --secondary-foreground: 30 20% 95%; /* Light cream text */
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 123 15% 20%; /* Dark muted green */
+    --muted-foreground: 121 15% 60%; /* Light green for muted text */
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 121 40% 50%; /* Bright golf green accent */
+    --accent-foreground: 0 0% 100%; /* White text */
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 0, 0%, 15%, 0.8;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --border: 123 20% 25%; /* Forest green border */
+    --input: 123 23% 15%; /* Dark green input background */
+    --ring: 121 36% 45%; /* Golf green focus rings */
 
-    --success: 196 100% 14%;
-    --warning: 34 51% 25%;
-    --error: 10 39% 43%;
+    --success: 121 40% 50%; /* Golf green for success */
+    --warning: 38 92% 50%;
+    --error: 0 84% 60%;
   }
 }
 
@@ -91,6 +91,11 @@
   body {
     @apply bg-background text-foreground min-h-[100vh] flex flex-col;
   }
+}
+
+/* Custom light green background for post pages */
+.bg-post-green {
+  background-color: #E8F5E8;
 }
 
 html {

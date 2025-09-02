@@ -25,6 +25,13 @@ const config = {
     'bg-success/30',
     'border-warning',
     'bg-warning/30',
+    // PetPal-inspired pastel backgrounds
+    'bg-pastel-pink',
+    'bg-pastel-mint',
+    'bg-pastel-blue',
+    'bg-pastel-lavender',
+    'bg-pastel-yellow',
+    'bg-gradient-hero',
   ],
   theme: {
     container: {
@@ -92,10 +99,25 @@ const config = {
         success: 'hsl(var(--success))',
         error: 'hsl(var(--error))',
         warning: 'hsl(var(--warning))',
+        // PetPal-inspired colors
+        'golden-yellow': '#FFC857',
+        'pastel-pink': '#F8D7E3',
+        'pastel-mint': '#E8F5E8',
+        'pastel-blue': '#E3F2FD',
+        'pastel-lavender': '#F3E5F5',
+        'pastel-yellow': '#FFF8E1',
+        // Custom theme colors
+        'golf-green': '#48BB78',
+        'golf-gray': '#2D3748',
+        'golf-background': '#F8F9FA',
       },
       fontFamily: {
         mono: ['var(--font-geist-mono)'],
-        sans: ['var(--font-geist-sans)'],
+        sans: ['var(--font-noto-sans-jp)', 'var(--font-geist-sans)', 'Hiragino Sans', 'Yu Gothic', 'sans-serif'],
+        'noto-jp': ['var(--font-noto-sans-jp)', 'sans-serif'],
+      },
+      backgroundImage: {
+        'gradient-hero': 'linear-gradient(135deg, #F8D7E3 0%, #F3E5F5 100%)',
       },
       keyframes: {
         'accordion-down': {

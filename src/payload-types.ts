@@ -193,7 +193,16 @@ export interface Page {
       | null;
     media?: (number | null) | Media;
   };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock | MermaidDiagramBlock)[];
+  layout: (
+    | HeroBlogBlock
+    | HomepageLayoutBlock
+    | CallToActionBlock
+    | ContentBlock
+    | MediaBlock
+    | ArchiveBlock
+    | FormBlock
+    | MermaidDiagramBlock
+  )[];
   meta?: {
     title?: string | null;
     /**
@@ -242,7 +251,7 @@ export interface Post {
    * Select tags for this post
    */
   tags?: (number | Tag)[] | null;
-  language?: ('en' | 'ja') | null;
+  language?: ('ja' | 'en') | null;
   heroImage?: (number | null) | Media;
   /**
    * Alternative text for the hero image
@@ -465,6 +474,87 @@ export interface User {
       }[]
     | null;
   password?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlogBlock".
+ */
+export interface HeroBlogBlock {
+  /**
+   * Main hero title (e.g., "あなたの情報源")
+   */
+  title: string;
+  /**
+   * Hero subtitle/description
+   */
+  subtitle: string;
+  /**
+   * Call-to-action button text (optional)
+   */
+  ctaText?: string | null;
+  /**
+   * Call-to-action button link (optional)
+   */
+  ctaLink?: string | null;
+  /**
+   * Hero background/feature image (optional)
+   */
+  heroImage?: (number | null) | Media;
+  /**
+   * Choose gradient background style
+   */
+  gradientStyle: 'pinkPurple' | 'mintBlue' | 'yellowOrange' | 'lavenderPink';
+  /**
+   * Text alignment and layout style
+   */
+  layout: 'center' | 'left' | 'right';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'heroBlog';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomepageLayoutBlock".
+ */
+export interface HomepageLayoutBlock {
+  /**
+   * Show the most viewed posts section
+   */
+  showMostViewedPosts?: boolean | null;
+  /**
+   * Number of most viewed posts to display
+   */
+  mostViewedPostsLimit?: number | null;
+  /**
+   * Show the recent posts section
+   */
+  showRecentPosts?: boolean | null;
+  /**
+   * Number of recent posts to display
+   */
+  recentPostsLimit?: number | null;
+  /**
+   * Show the categories section
+   */
+  showCategories?: boolean | null;
+  /**
+   * Number of categories to display
+   */
+  categoriesLimit?: number | null;
+  /**
+   * Order of sections on the homepage
+   */
+  sectionOrder?:
+    | (
+        | 'categories-viewed-recent'
+        | 'viewed-recent-categories'
+        | 'recent-viewed-categories'
+        | 'categories-recent-viewed'
+      )
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homepageLayout';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1119,6 +1209,8 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        heroBlog?: T | HeroBlogBlockSelect<T>;
+        homepageLayout?: T | HomepageLayoutBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
@@ -1139,6 +1231,36 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlogBlock_select".
+ */
+export interface HeroBlogBlockSelect<T extends boolean = true> {
+  title?: T;
+  subtitle?: T;
+  ctaText?: T;
+  ctaLink?: T;
+  heroImage?: T;
+  gradientStyle?: T;
+  layout?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomepageLayoutBlock_select".
+ */
+export interface HomepageLayoutBlockSelect<T extends boolean = true> {
+  showMostViewedPosts?: T;
+  mostViewedPostsLimit?: T;
+  showRecentPosts?: T;
+  recentPostsLimit?: T;
+  showCategories?: T;
+  categoriesLimit?: T;
+  sectionOrder?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
